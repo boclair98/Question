@@ -1,4 +1,4 @@
-FROM eclipse-temurin:17-jdk-jammy AS build
+FROM docker.io/library/eclipse-temurin:17-jdk-jammy AS build
 WORKDIR /workspace
 COPY gradlew settings.gradle build.gradle ./
 COPY gradle ./gradle
@@ -7,7 +7,7 @@ COPY src ./src
 COPY docs/ui-system.md ./docs/ui-system.md
 RUN ./gradlew --no-daemon bootJar
 
-FROM eclipse-temurin:17-jre-jammy
+FROM docker.io/library/eclipse-temurin:17-jre-jammy
 RUN groupadd --gid 10001 question && useradd --uid 10001 --gid question --no-create-home question
 WORKDIR /app
 COPY --from=build --chown=10001:10001 /workspace/build/libs/*-SNAPSHOT.jar /app/question.jar
