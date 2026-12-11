@@ -1,5 +1,11 @@
 /* Shared studio rhythm, driven by docs/ui-system.md. */
 main.wrap { min-height: 0; padding-bottom: var(--space-6); }
+/* Coders renders its own support controls above the viewport's bottom edge. */
+body:has(> div > div > a[href^="https://coders.kr/support?site="]) {
+  --host-dock-space: var(--space-10);
+}
+main.wrap[data-page=practice] { padding-bottom: max(var(--space-6), var(--host-dock-space)); }
+.toast { bottom: calc(var(--space-4) + var(--pinned-space) + var(--host-dock-space)); }
 .header {
   min-height: calc(var(--target-min) + var(--space-4));
   gap: var(--space-1) var(--space-5);
@@ -214,7 +220,12 @@ main.wrap { min-height: 0; padding-bottom: var(--space-6); }
   .voice-copy { flex-basis: 7.5em; }
   .voice-action { margin-left: auto; }
   .voice-action .button { padding-inline: var(--space-3); }
+  .review-selection-bar { bottom: var(--host-dock-space); }
+  .review-page:has([data-review-bar]:not([hidden])) {
+    padding-bottom: calc(var(--pinned-space) + var(--host-dock-space) + var(--space-5));
+  }
   .practice-actions.pinned {
+    bottom: var(--host-dock-space);
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
