@@ -1,0 +1,18 @@
+version: "1"
+mode: standalone
+services:
+  web:
+    dockerfile: Dockerfile
+    context: .
+    port: 8080
+    expose: public
+    timeout: 300
+    env:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://${db.host}:${db.port}/${db.name}
+      SPRING_DATASOURCE_USERNAME: ${db.user}
+      SPRING_DATASOURCE_PASSWORD: ${db.password}
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+  db:
+    type: postgres
+    size: 1Gi

@@ -1,197 +1,202 @@
-# Question - 직무 맞춤형 면접 시뮬레이션 서비스
+# 면접질문서비스
 
-`Question`은 면접을 준비하는 사용자가 직무와 면접 유형을 선택하고, 제한 시간 안에 답변을 연습할 수 있도록 만든 Spring Boot 기반 웹 서비스입니다.
+직무에 맞는 질문을 찾고, 제한 시간 안에 답변을 연습하고, 나의 기록으로 돌아와 복습하는 한국어 면접 준비 서비스입니다.
 
-회원가입과 로그인 이후 개발자, 디자이너, 마케팅, 영업, 반도체 엔지니어 중 직무를 선택할 수 있으며, 인성 면접과 직무 면접 유형에 따라 랜덤 질문을 제공합니다. 질문 화면에서는 40초 타이머와 질문 기록을 함께 보여주어 실제 면접처럼 답변 흐름을 연습할 수 있습니다.
+직무와 질문 조건을 정하고 바로 연습에 들어갑니다. 홈에서 선택 직무의 질문을 열 수 있으며, 연습에서 저장한 음성은 질문별로 다시 들을 수 있습니다.
 
-## Preview
+| 항목 | 링크 |
+|---|---|
+| 원본 저장소 | [boclair98/Question](https://github.com/boclair98/Question) |
+| 조직 포크 | [coders-kr/Question](https://github.com/coders-kr/Question) |
+| 운영 주소 | [면접질문서비스](https://question-practice-room.coders.kr/) |
+| 운영 상태 | [실시간 헬스 체크](https://question-practice-room.coders.kr/health) |
 
-### 직무 선택
+2026-12-12 로컬 MySQL의 과거 노출 비밀번호를 변경했습니다. 이전 값의 인증 실패와 새 값의 접속을 확인했습니다. 운영은 별도의 관리형 PostgreSQL을 사용합니다.
 
-![직무 선택](docs/images/home-logged-in.png)
+## 주요 흐름
 
-### 면접 유형 선택
+1. 분야와 검색으로 준비할 직무를 선택합니다.
+2. 인성/직무/혼합, 난이도, 질문 수, 읽기·답변 시간과 자유/타이머 모드를 설정합니다.
+3. 질문을 읽고 말로 답합니다. 녹음 버튼으로 시작하고 멈춘 뒤, 먼저 들어보고 저장할 수 있습니다. 메모와 타이머는 별도로 사용할 수 있습니다.
+4. 질문별 자가 점검을 남기고 연습을 완료합니다.
+5. 나의 기록과 복습 노트에서 저장한 음성을 다시 듣고 다음 답변을 연습합니다. 나의 기록에서 녹음 파일을 내려받거나 지울 수 있습니다.
 
-![면접 유형 선택](docs/images/interview-type.png)
+비회원도 연습할 수 있습니다. 같은 브라우저 세션으로 기록에 접근하며, 회원가입/로그인 때 현재 비회원 연습을 계정에 연결합니다. 게스트 기록과 세션의 기본 보존 기한은 7일입니다. 계정 기록은 본인이 삭제하거나 탈퇴할 때 정리합니다.
 
-### 면접 질문 및 40초 타이머
+질문 은행에서는 직무·유형·난이도·검색·페이지를 사용하고, 계정으로 북마크와 본인만 보는 질문을 관리합니다. 개인 질문을 수정·삭제해도 이미 진행한 연습의 질문 스냅샷은 유지됩니다. 질문 상세에서 그 질문만 새로 연습하거나, 복습 노트에서 같은 직무와 공통 질문을 최대10개 골라 연습할 수 있습니다. 가장 최근의 유효한 완료 평가가 ‘다시 연습’인 질문을 모으며, 새 완료 평가가 ‘어느 정도/자신 있어요’이면 목록에서 빠집니다. 미완료·건너뜀·미평가는 이전 유효 평가를 지우지 않습니다. 예전 기록을 삭제하면 남은 기록으로 목록을 다시 계산합니다.
 
-![면접 질문](docs/images/question.png)
+기본 카탈로그는 **7개 분야·36개 직무·384문항**입니다. 직무별 10문항(360개)과 공통 인성 24문항으로 구성하며, 각 문항에 의도·점검 포인트 3개·후속 질문을 제공합니다. 선별한 입문·실무 연습 범위이며 직업 전체의 전문 준비나 기업별 출제 범위를 포괄하지 않습니다. 상세 작성 범위는 [콘텐츠 기록](docs/question-content-notes.md)에 있습니다.
 
-### 질문 추가
+## 데이터와 기능의 의미
 
-![질문 추가](docs/images/question-add.png)
+- 질문은 서비스가 작성한 **연습용 질문**입니다. 특정 기업의 공식 기출이나 검증된 실제 출제 이력이 아닙니다.
+- 질문 의도·답변 점검 포인트·후속 질문은 답변을 준비하는 참고 자료입니다. 유일한 모범 답안이나 전문 자격 판단을 제공하지 않습니다.
+- 자가 점검은 사용자의 평가입니다. AI 채점·합격률·음성 분석 점수가 아닙니다.
+- 연습 시간은 타이머와 사용자 완료 동작의 기록입니다. 실제 발화 시간을 측정하지 않습니다.
+- 녹음은 마이크 사용이 허용된 HTTPS 또는 로컬 브라우저에서 시작합니다. 질문마다 하나, 최대 2분·2 MiB까지 저장합니다. 저장한 파일의 합산 상한은 비회원 세션/계정마다 64 MiB입니다.
+- 저장을 누르기 전에는 현재 화면에서 듣고 파일을 받을 수 있습니다. 저장을 선택한 음성은 서비스 DB에 보관하며 해당 기록의 소유자에게 재생합니다. 기록 삭제·탈퇴·비회원 만료 시 연결된 음성도 함께 삭제됩니다. 데이터 JSON에는 녹음 메타데이터를 담고, 음성 파일은 연습 기록에서 각각 받을 수 있습니다.
+- 자동 받아쓰기·AI 평가·이력서 업로드·공식 채용 지원 제출·이메일 발송은 현재 제공 범위 밖입니다.
+- 질문 수와 통계는 실제 저장소의 조회 결과를 사용합니다. 조건에 질문이 적으면 실제 제공 개수를 표시하고, 질문이 없으면 설정을 바꿀 수 있습니다.
 
-## 주요 기능
+첫 화면은 면접 연습 설정과 실제 질문을 가까이 둡니다. 질문 유형과 개수를 바로 고르고 시간·필터에서 난이도·출처·시간을 조정할 수 있습니다. [폰트 기준](fonts.md)에 따라 Pretendard Variable v1.3.9를 자체 제공하며 제목·본문·메뉴·숫자를 통일합니다. SIL OFL1.1 라이선스와 공식 출처·파일 해시를 폰트 폴더에 동봉했습니다.
 
-| 기능 | 설명 |
-| --- | --- |
-| 회원가입 | 이름, 이메일, 비밀번호, 성별, 직무, 경력, 전화번호, 나이를 입력받고 Bean Validation으로 검증합니다. |
-| 로그인/로그아웃 | 이메일과 비밀번호 기반으로 로그인하고, 세션에 사용자 정보를 저장하거나 제거합니다. |
-| 직무 선택 | 개발자, 디자이너, 마케팅, 영업, 반도체 엔지니어 중 면접 직무를 선택합니다. |
-| 면접 유형 선택 | 인성 면접과 직무 면접 중 원하는 유형을 선택합니다. |
-| 랜덤 질문 제공 | 선택한 직무와 면접 유형에 맞는 질문 목록을 섞어 랜덤 질문을 제공합니다. |
-| 40초 타이머 | 질문 확인 시간 10초와 답변 시간 30초를 합쳐 제한 시간 기반 답변 연습을 지원합니다. |
-| 질문 기록 | 브라우저 LocalStorage를 활용해 현재 세션에서 나온 질문 기록을 사이드바에 표시합니다. |
-| 질문 추가 | 로그인 사용자가 직무/유형별 질문을 추가할 수 있는 API와 화면을 제공합니다. |
+## 기술과 구조
 
-## 이번 개선 내용
+기존 Java 17·Spring Boot·Gradle·JPA·Thymeleaf를 유지합니다. 별도의 프런트 프레임워크나 Node 실행 서버를 추가하지 않습니다.
 
-- `/logout` 라우트를 추가해 로그인 사용자가 정상적으로 세션을 종료할 수 있게 했습니다.
-- `질문 추가하기` 버튼의 이동 경로와 질문 등록 API(`/api/questions`)를 연결했습니다.
-- 등록된 질문은 실행 중인 애플리케이션의 질문 풀에 즉시 반영되도록 `QuestionService.addQuestion()`을 구현했습니다.
-- MySQL 없이도 로컬 실행과 테스트가 가능하도록 H2 기반 `demo` 프로필을 추가했습니다.
-- 테스트 실행 시 `demo` 프로필을 사용하도록 설정해 로컬 DB 없이도 `contextLoads` 테스트가 통과하게 했습니다.
-- 공개 저장소에 DB 비밀번호가 직접 노출되지 않도록 datasource 설정을 환경 변수 기반으로 정리했습니다.
-
-## 기술 스택
-
-| 영역 | 기술 |
-| --- | --- |
-| Backend | Java 17, Spring Boot 3.5.4, Spring MVC |
-| Persistence | Spring Data JPA, MySQL, H2(demo profile) |
-| Validation | Bean Validation |
-| View | Thymeleaf, HTML, Tailwind CSS, JavaScript |
-| State | HttpSession, LocalStorage |
-| Build | Gradle |
-
-## 핵심 구현
-
-### Session 기반 인증 흐름
-
-로그인 성공 시 `loginUser` 객체를 세션에 저장하고, 면접 시작과 질문 추가 화면 접근 시 로그인 여부를 확인합니다.
-
-```java
-session.setAttribute("loginUser", user);
-```
-
-로그아웃 시에는 세션을 무효화해 사용자 상태를 초기화합니다.
-
-```java
-session.invalidate();
-```
-
-### 직무/면접 유형 기반 질문 제공
-
-`QuestionService`에서 직무와 면접 유형을 기준으로 질문 목록을 분리하고, `Collections.shuffle()`로 섞은 뒤 지정한 개수만 반환합니다.
-
-```java
-List<String> question = questionService.makeQuestion(job, type, 5);
-```
-
-### 질문 추가 API
-
-로그인 사용자는 질문 추가 화면에서 직무, 유형, 질문 내용을 입력해 새로운 질문을 등록할 수 있습니다. 등록된 질문은 실행 중인 서비스의 질문 풀에 추가되어 이후 랜덤 질문 후보로 사용됩니다.
-
-```http
-POST /api/questions
-Content-Type: application/json
-
-{
-  "job": "developer",
-  "type": "technical",
-  "text": "JPA 영속성 컨텍스트의 장점과 주의할 점을 설명해주세요."
-}
-```
-
-### 40초 면접 타이머
-
-질문 화면은 JavaScript로 총 40초 타이머를 제공합니다.
-
-- 질문 확인 시간: 10초
-- 답변 시간: 30초
-- 남은 시간이 10초 이하일 때 경고 스타일 적용
-- 시간이 종료되면 다음 질문 요청
-
-## 프로젝트 구조
+| 영역 | 구성 |
+|---|---|
+| 서버 | Java 17, Spring Boot 3.5.16, Spring MVC |
+| 화면 | Thymeleaf 공통 셸, 모듈형 JavaScript, CSS, 자체 SVG |
+| 보안 | Spring Security 세션 인증, CSRF, PBKDF2 해시, 소유권·인증 버전 검사 |
+| 데이터 | Spring Data JPA, Flyway, H2(로컬/테스트), PostgreSQL(운영) |
+| 세션 | Spring Session JDBC |
+| 배포 준비 | Dockerfile, Coders.kr standalone + managed PostgreSQL |
 
 ```text
-src
-└── main
-    ├── java/com/example/interview
-    │   ├── Controller/MainController.java
-    │   ├── Entity/User.java
-    │   ├── Entity/Question.java
-    │   ├── Enum/
-    │   ├── Repository/UserRepository.java
-    │   └── Service/
-    │       ├── QuestionService.java
-    │       └── UserService.java
-    └── resources
-        ├── application.properties
-        ├── application-demo.properties
-        └── templates/
-            ├── index.html
-            ├── interview/
-            └── user/
+src/main/java/com/example/interview/   API, 인증, 도메인, 서비스, 저장소
+src/main/resources/
+  application*.properties            환경별 설정
+  data/catalog.json                   직무·연습 질문 원본
+  db/migration/                       버전별 DB 마이그레이션
+  templates/app.html                  공통 화면 셸
+  static/                             화면 스크립트·자체 제공 폰트
+src/main/design/                      MD 토큰과 연결되는 전체 CSS 원본
+src/main/java/db/migration/            환경별 제약을 처리하는 Java Flyway V3
+build/generated/design-resources/     MD/CSS에서 생성하는 실행 CSS
+src/test/                             서버 규칙·저장소 통합 검증
+tools/smoke_test.py                    실제 로컬 HTTP/DB 흐름 독립 검사
+AGENTS.md                             이 프로젝트의 수정·검증·공개 제한
+design.md / fonts.md                   디자인 판단·폰트 원본/역할/라이선스
+docs/ui-system.md                     색·타입·간격·반응형·모션 빌드 토큰 원본
+docs/product-plan.md                  제품 범위와 수용 기준
+docs/api-contract.md                  요청·응답·상태·오류 계약
+docs/question-content-notes.md         질문 작성과 출처 범위
+Dockerfile / coders.yaml              운영 이미지·배포 설정
 ```
 
-## 실행 방법
+## 로컬 실행과 검증
 
-### Demo profile - MySQL 없이 실행
+Java 17 JDK와 인터넷 연결(처음 Gradle 의존성 다운로드 시)이 필요합니다. Node나 별도 MySQL은 기본 로컬 실행에 필요하지 않습니다.
+
+Windows PowerShell:
+
+```powershell
+.\gradlew.bat bootRun --args="--spring.profiles.active=local"
+.\gradlew.bat test bootJar
+```
+
+macOS/Linux:
 
 ```bash
-git clone https://github.com/boclair98/Question.git
-cd Question
-./gradlew bootRun --args="--spring.profiles.active=demo"
+./gradlew bootRun --args='--spring.profiles.active=local'
+./gradlew test bootJar
 ```
 
-Windows 환경:
+기본 접속은 `http://localhost:8080`입니다. 기본 로컬 DB 파일은 Git에서 제외한 `data/` 아래에 보관합니다. `demo`/테스트 프로필은 격리된 H2를 사용하며 운영 DB에 연결하지 않습니다.
 
 ```bash
-gradlew.bat bootRun --args="--spring.profiles.active=demo"
+python tools/smoke_test.py --base-url http://127.0.0.1:18089
 ```
 
-접속 주소:
+smoke 검사는 이미 실행 중인 **로컬 서버**에만 연결하고, 합성 테스트 계정/연습을 생성해 소유권·CSRF·저장/충돌·완료·북마크·계정 삭제를 검증합니다. 성공하면 계정을 정리합니다. 실패 시 로컬 합성 데이터가 남을 수 있습니다. 원격 운영 URL은 거부합니다.
 
-```text
-http://localhost:8080
+## 디자인 MD를 적용하는 방법
+
+사용자가 지정한 [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md)의 Linear DESIGN.md를 참고해 현재 C안의 표면·타입·반경·조작 마감을 적용했습니다. [원본/라이선스와 적용표](docs/references/awesome-design-md/ADOPTION.md)에 채택/조정/제외와 pinned commit을 남겼습니다. 한글 폰트·연녹색 정체성·API/저장 기능은 유지합니다.
+
+2026-12-12 새 실행본의 MD→CSS 일치, 빌드·실제 HTTP/DB 검사, PC/모바일·큰 글자·대체 폰트·오류 복구의 확인 범위와 제한은 [런타임 검증 기록](docs/runtime-verification.md)의 최신 절에 있습니다. 실물 기기·운영 배포 검증과 구분합니다.
+
+[UI 시스템](docs/ui-system.md)의 JSON이 폰트 역할·의미 색·간격·반경·폭·모션·반응형 기준의 실행 원본입니다. `src/main/design/`의 CSS를 `compileDesignSystem`이 토큰과 함께 처리합니다. 필수 토큰 누락, 잘못된 폰트/길이/색 값, breakpoint 오류와 치환 누락은 빌드 실패로 알립니다. 생성 파일은 직접 수정하지 않습니다. 폰트 파일과 라이선스 기준은 [fonts.md](fonts.md)에 있습니다.
+
+```powershell
+.\gradlew.bat compileDesignSystem
+.\gradlew.bat test bootJar
 ```
 
-### MySQL profile
+MD/CSS 수정 후 새 jar 또는 bootRun을 실행하고 브라우저를 새로고침해야 실제 화면이 갱신됩니다. 이 빌드에는 Node/Python/외부 디자인 서비스가 필요하지 않습니다. 현재 C안의 다크 디자인을 지원하며 테마 전환은 제공하지 않습니다. 모션은 조작 피드백·창 열기에만 사용하고 `prefers-reduced-motion`에서는 줄입니다.
 
-MySQL을 사용할 경우 `interview` 데이터베이스를 만든 뒤 환경 변수로 접속 정보를 설정합니다.
+## 환경 변수
 
-```sql
-CREATE DATABASE interview;
-```
+`.env.example`은 이름과 용도 예시이며 실제 비밀값을 포함하지 않습니다. Spring이 이 파일을 자동으로 읽는다고 가정하지 말고 실행 환경에 변수를 설정합니다.
 
-```properties
-SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3306/interview?useSSL=false&useUnicode=true&serverTimezone=Asia/Seoul
-SPRING_DATASOURCE_USERNAME=YOUR_USERNAME
-SPRING_DATASOURCE_PASSWORD=YOUR_PASSWORD
-```
+| 이름 | 용도 | 필수/제공 경로 |
+|---|---|---|
+| `SPRING_PROFILES_ACTIVE` | local/demo/prod 환경 선택 | 운영은 manifest가 prod 제공 |
+| `PORT` / `SERVER_PORT` | HTTP 포트 | 기본8080, Coders가 PORT 주입 |
+| `SPRING_DATASOURCE_URL` | DB JDBC 주소 | prod 필수, managed PostgreSQL 참조 |
+| `SPRING_DATASOURCE_USERNAME` | DB 사용자 | prod 필수, managed PostgreSQL 참조 |
+| `SPRING_DATASOURCE_PASSWORD` | DB 비밀번호 | prod 필수, 플랫폼/승인된 비밀 저장소 |
+| `SERVER_FORWARD_HEADERS_STRATEGY` | 프록시 HTTPS/주소 처리 | manifest의 framework |
+| `APP_GUEST_RETENTION_DAYS` | 게스트 데이터 보존 기한 | 기본7일 |
 
-## 테스트
+외부 AI·메일·공공 데이터 API 키는 현재 기능에 필요하지 않습니다. 새로운 연동을 도입하면 해당 변수와 실패/복구 의미를 별도로 문서화합니다.
+
+## DB와 이전 데이터
+
+Flyway SQL과 Java migration으로 테이블·고유 제약·인덱스·Spring Session 테이블을 관리합니다. 영속 환경에 `create-drop`을 사용하지 않습니다. 질문 원본은 안정적인 ID로 초기화하며 기존 개인 질문·답변을 덮어쓰지 않습니다.
+
+V1은 연습실·질문·계정·JDBC Session 테이블을 만들고 V2는 비밀번호 변경 시 인증 버전을 증가시키는 필드를 추가합니다. 비밀번호를 변경한 현재 브라우저는 새 인증 버전으로 갱신하며, 이전 인증으로 늦게 만들어진 세션도 보호된 API에서 거절합니다. 이미 권한 검사를 통과해 처리 중인 요청까지 취소한다는 보장은 하지 않습니다.
+
+V3는 기존 요청 개수 제약을1~10으로 넓혀 선택 연습을 지원하고 복습 조회 인덱스를 추가합니다. 일반 랜덤 연습의 입력은3/5/10, 선택 연습은 실제 ID 수와 같은1~10을 서버에서 검증합니다. 로컬 V2 파일 DB를 정지·백업한 뒤 V3로 전환했고 기존 기록과 브라우저 세션을 보존했습니다. 실제 PostgreSQL에서의 V3 적용은 아직 확인하지 않았습니다.
+
+V4는 질문별 답변에 연결되는 녹음 테이블을 추가합니다. 음성은 일반 질문·답변 조회에서 메타데이터만 읽고, 재생할 때 인증 범위 안에서 바이트를 요청합니다. 기존 답변에는 녹음이 없는 상태로 시작합니다.
+
+이전 MySQL 서비스의 데이터와 평문 비밀번호를 새 운영 DB로 자동 복사하지 않습니다. 이전 데이터가 있다면 먼저 별도 백업·스키마 비교·비밀번호 재설정 절차를 정해야 합니다. 운영 DB URL에 로컬 테스트를 실행하지 않습니다.
+
+## Coders.kr 배포 순서
+
+배포 때마다 [최신 llms.txt](https://coders.kr/llms.txt)와 [플랫폼 manifest 계약](https://github.com/coders-kr/template-coders/blob/main/PLATFORM.md)을 다시 확인합니다. 배포 파일은 기존 자체 계정 흐름을 보존하는 `mode: standalone`과 PostgreSQL 컴포넌트를 사용합니다.
+
+1. 과거 노출 DB 비밀번호를 먼저 변경·폐기하고 영향 범위를 확인합니다. 최신 파일만 바꿔서 과거 기록까지 해결됐다고 하지 않습니다.
+2. 변경/추적/스테이징 파일과 비밀값 제외를 검사하고 테스트·빌드·주요 여정·반응형 검증을 통과합니다.
+3. `boclair98/Question`의 실제 기본 브랜치에 검증한 변경을 커밋·푸시합니다. origin은 이 원본을 유지합니다.
+4. GitHub fork 동작으로 `coders-kr/Question`을 만들거나 기존 실제 포크를 동기화합니다. parent가 정확히 원본인지 확인합니다.
+5. 두 기본 브랜치의 **전체 SHA**가 같음을 확인합니다.
+6. Coders의 기존 프로젝트를 확인하고 원본 저장소 URL로 배포합니다. 인증은 승인된 로컬 비밀 저장소/환경 변수만 사용합니다.
+7. terminal 상태·오류·로그를 확인하고 ready 이후 실제 운영 URL의 기능과 화면을 다시 검증합니다.
+
+포크가 생긴 뒤의 동기화 예:
 
 ```bash
-./gradlew test
+gh repo sync coders-kr/Question -b main
+gh api repos/boclair98/Question/commits/main --jq .sha
+gh api repos/coders-kr/Question/commits/main --jq .sha
 ```
 
-Windows 환경:
+복사한 조직 저장소를 포크로 취급하거나, 충돌 저장소 삭제·강제 푸시·히스토리 재작성을 자동 실행하지 않습니다. 미배포/미확인 단계는 그대로 남깁니다.
 
-```bash
-gradlew.bat test
-```
+## 검증 체크리스트
 
-## 화면 흐름
+- 360×800,390×844,768×1024,1440×900의 실제 화면·긴 한국어·overflow·고정 행동 가림.
+- Tab/Shift+Tab/Enter/Space/Escape, 포커스 표시와 복귀, 터치 영역.
+- 검색/빈 결과/필터·상세/북마크/개인 질문과 실제 DB 재조회.
+- 게스트→가입/로그인→기록 연결, 타이머·일시정지·자유 연습, 저장 실패/복구·버전 충돌.
+- 완료/미완료·이어하기·복습·삭제, 다른 계정의 데이터 접근 거부.
+- 서버 재시작 후 사용자·세션·연습 유지, 새 DB 마이그레이션, 건강 상태.
 
-```text
-메인 화면
-  -> 회원가입 / 로그인
-  -> 직무 선택
-  -> 면접 유형 선택
-  -> 랜덤 질문 제공
-  -> 40초 타이머 기반 답변 연습
-  -> 질문 기록 확인
-  -> 필요 시 질문 추가
-```
+테스트/빌드/도커 이미지/운영 ready/실제 운영 여정의 결과는 구분해 기록합니다. 실사용 지표·보조 기술 전체 적합성·사용자 선호를 검증한 것으로 확대하지 않습니다.
 
-## 개선 예정
+2026-12-09 로컬 검증 결과:
 
-- 질문 데이터를 in-memory Map이 아닌 DB 테이블로 영속화
-- 비밀번호 암호화 적용
-- Spring Security 기반 인증/인가 구조로 개선
-- 직무/면접 유형별 질문 중복 방지 고도화
-- 질문 추가 기능에 관리자 검수 플로우 적용
-- 컨트롤러/서비스 단위 테스트 보강
+- `gradlew test bootJar --daemon`: API·DB·동시성 9개와 실제 HTTP/파일 H2 재시작 1개, 총 10개 통과(실패·오류·건너뜀 0). 게스트 연결 경합, 비밀번호 변경 뒤 늦게 저장된 이전 인증 거절 회귀를 포함합니다.
+- 독립 `tools/smoke_test.py`: CSRF·소유권·중복 요청·버전 충돌·완료·가입/기록 연결·개인 질문·북마크·내보내기·계정 정리까지 실제 로컬 HTTP/DB로 통과했습니다.
+- Windows의 in-app Chromium 브라우저: 시간 만료 뒤 답변 유지, 오프라인 실패→재연결 저장→새로고침 유지, 두 탭의 충돌 비교/선택, 지연 저장 중 다른 질문 유지, 완료/복습을 확인했습니다.
+- 가입 입력 오류·실제 가입 뒤 게스트 기록 연결, 개인 질문 생성/수정/재조회·북마크, 프로필 저장과 실제 JSON 다운로드를 확인했습니다. 다운로드에 비밀번호/인증 정보가 없음을 검사했습니다. 로그아웃 후 재로그인 시 폐기한 실패 초안이 다시 나타나지 않는 것도 확인했습니다. 합성 검증 계정과 임시 자격 증명 파일은 정리했습니다.
+- 동일 파일 DB를 유지한 실제 앱 프로세스 재시작과 V1→V2 마이그레이션 뒤 기존 브라우저의 기록 접근을 확인했습니다. 최종 jar의 정적 파일/템플릿과 소스·HTTP 자산의 일치를 별도로 검사합니다.
+- 홈은 360×800·390×844·768×1024·1440×900에서 실제 캡처와 DOM을 대조했습니다. 연습·질문·입력·복습은 관련 PC/모바일 화면에서 확인했습니다. 홈의 200% 임시 텍스트 확대에서 발견한 선택값 잘림과 태블릿 진행 숫자 개행을 수정하고 다시 확인했습니다. 실물 기기·보조 기술 전체 검사는 아닙니다.
+- Docker 실행 환경·실제 PostgreSQL·Coders 프록시/운영 URL은 미확인입니다. 해당 환경의 배포와 검증을 로컬 H2 결과로 대신하지 않습니다.
+
+2026-12-10 확장 검증에서는 전체17건(API15, 재시작1, V2→V3 migration1), 실패/오류/건너뜀0과 `bootJar`가 통과했습니다. 실제 로컬 HTTP 검사는 선택한1문항, 복습 소유권/이전 답변/최신 평가 해제, 삭제 후 요청 재사용까지 추가해 통과했습니다. MD 잘못된 값/누락의 빌드 거절과 breakpoint650으로 바꾼 생성 결과도 별도 확인하고 기본값으로 복원했습니다. 브라우저에서 질문 은행→1문항→평가/완료→복습 노트→선택 재연습, 새 완료 평가의 목록 해제, 수정된 개인 질문의 최신 유형/내용 사용을 확인했습니다. 저장소 쓰기 실패+생성201응답 유실 후 같은 요청 재시도에서도 중복 생성 없이 복구했습니다. 실제17건 실행과 브라우저 장애 주입/화면 확인은 서로 다른 증거입니다.
+
+추가 폰트·첫 화면 수정은 PC/모바일 네 크기, 실제 Pretendard 렌더링, 폰트 실패 fallback, 200% 텍스트, 닫힌 설정 제출과 메모 저장/복원을 확인했습니다. 상세 설정·근거·한계는 [fonts.md](fonts.md)에 있습니다.
+
+실행 환경·직접 검증 범위와 한계는 [통합 검증](docs/runtime-verification.md), 읽은 실제 화면과 구현 결정은 [UI 기록](docs/ui-evidence.md), 발견한 경합과 독립 검토 범위는 [독립 검토](docs/independent-review.md)에 있습니다.
+
+## 개인정보·보안·사용 조건
+
+필수 가입 정보는 이름·이메일·비밀번호입니다. 비밀번호는 해시로만 저장하며 해시·토큰·내부 소유권 식별자를 API/내보내기/로그에 포함하지 않습니다. 답변과 개인 질문은 본인에게만 제공합니다. 타인의 민감정보를 연습 메모에 입력하지 않는 것이 좋습니다.
+
+개인 데이터는 본인 내보내기·삭제·탈퇴로 관리합니다. 실제로 구현되지 않은 이메일 본인 확인/복구 메일·공식 출제 보증을 표시하지 않습니다. 개인 질문을 공개 커뮤니티로 자동 게시하지 않습니다.
+
+저장소의 별도 라이선스는 아직 지정되지 않았습니다. 타사 로고·사진·전용 서체·질문집을 복제하지 않으며 의존성의 라이선스는 각 프로젝트의 조건을 따릅니다.

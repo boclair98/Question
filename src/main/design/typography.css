@@ -1,0 +1,60 @@
+/* Typography decisions and update rules: /fonts.md in the repository. */
+/* Values are compiled from docs/ui-system.md. */
+
+body {
+  font-family: var(--font-ui);
+  font-size: var(--font-body-size);
+  font-weight: var(--font-body-weight);
+  line-height: var(--font-body-leading);
+  letter-spacing: var(--font-body-tracking);
+  font-synthesis: none;
+}
+
+button, input, select, textarea {
+  font-family: var(--font-ui);
+  letter-spacing: var(--font-body-tracking);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-ui);
+  letter-spacing: -0.02em;
+}
+h1, .c-heading h1, .auth-intro h1 {
+  font-weight: var(--font-heading-weight);
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+}
+h2 { font-weight: var(--font-section-weight); }
+h3 { font-weight: var(--font-section-weight); line-height: 1.5; }
+h4 { font-weight: var(--font-action-weight); }
+.practice-content h1, .question-detail .question-prompt {
+  font-weight: var(--font-action-weight);
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+}
+
+.helper, .inline-status, .save-state {
+  font-size: var(--font-support-size);
+  line-height: var(--font-support-leading);
+  letter-spacing: -0.005em;
+}
+.field > span:first-child { font-weight: 500; }
+.button { font-weight: var(--font-action-weight); }
+
+.mono {
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "zero" 0;
+  letter-spacing: -0.01em;
+}
+.c-time-number, .practice-sidebar .c-time-number {
+  font-family: var(--font-ui);
+  font-weight: var(--font-number-weight);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "zero" 0;
+  letter-spacing: -0.045em;
+}
+.c-time-number > span { font-weight: 400; letter-spacing: 0; }
+
+.brand { font-family: var(--font-ui); font-weight: 750; letter-spacing: -0.035em; }
+.brand-icon { font: 700 23px/1 var(--font-ui); width: 1.3em; height: 1.3em; flex-shrink: 0; letter-spacing: 0; padding-right: 0; }

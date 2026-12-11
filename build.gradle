@@ -1,6 +1,9 @@
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+
 plugins {
 	id 'java'
-	id 'org.springframework.boot' version '3.5.4'
+	id 'org.springframework.boot' version '3.5.16'
 	id 'io.spring.dependency-management' version '1.1.7'
 }
 
@@ -27,14 +30,17 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 
-	implementation 'org.springframework.boot:spring-boot-starter-web-services'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'org.springframework.session:spring-session-jdbc'
+	implementation 'org.flywaydb:flyway-core'
+	implementation 'org.flywaydb:flyway-database-postgresql'
 	compileOnly 'org.projectlombok:lombok'
-	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 	annotationProcessor 'org.projectlombok:lombok'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testImplementation 'org.springframework.security:spring-security-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-	runtimeOnly 'com.mysql:mysql-connector-j'
+	runtimeOnly 'org.postgresql:postgresql'
 	runtimeOnly 'com.h2database:h2'
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
 //	providedRuntime 'org.springframework.boot:spring-boot-starter-tomcat'
@@ -43,3 +49,89 @@ dependencies {
 tasks.named('test') {
 	useJUnitPlatform()
 }
+
+// The Markdown spec is the source of truth; no extra frontend build runtime.
+def uiSpecFile = layout.projectDirectory.file(providers.gradleProperty('uiSpecFile').getOrElse('docs/ui-system.md'))
+if (!uiSpecFile.asFile.canonicalFile.toPath().startsWith(projectDir.canonicalFile.toPath())) {
+    throw new GradleException('The UI spec must stay inside this workspace.')
+}
+def uiTemplateFiles = fileTree('src/main/design') { include '*.css' }
+def uiResources = layout.buildDirectory.dir('generated/design-resources')
+
+tasks.register('compileDesignSystem') {
+    group = 'build'
+    description = 'Compile validated Markdown tokens and all responsive CSS sources.'
+    inputs.file(uiSpecFile)
+    inputs.files(uiTemplateFiles)
+    outputs.dir(uiResources)
+    doLast {
+        def matches = (uiSpecFile.asFile.getText('UTF-8') =~ /(?s)<!-- ui-tokens:start -->\s*```json\s*(.*?)\s*```\s*<!-- ui-tokens:end -->/)
+        if (matches.count != 1) throw new GradleException('ui-system.md must contain exactly one marked JSON token block.')
+        def json = matches[0][1]
+        def spec = new JsonSlurper().parseText(json)
+        if (spec.schemaVersion != 1 || !(spec.tokens instanceof Map) || !(spec.responsive instanceof Map)) throw new GradleException('Unsupported UI token schema.')
+        def colors = ['bg','surface','surface-deep','raised','ink','muted','accent','on-accent','line','line-soft','control-line','focus','danger','warning','success','selection-surface','selection-line','danger-surface','danger-line','warning-surface','warning-line','success-surface','success-line','overlay'] as Set
+        def validateTokens = { values ->
+            if (!(values instanceof Map) || values.isEmpty()) throw new GradleException('UI token maps must not be empty.')
+            values.each { name, value ->
+                def valid = name ==~ /[a-z][a-z0-9-]*/
+                valid = valid && value instanceof String && !value.isBlank() && value.size() <= 500
+                valid = valid && !(value =~ /[;{}<>\r\n]/).find() && !(value =~ /(?i)url\s*\(/).find()
+                if (valid && colors.contains(name)) valid = value ==~ /#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?/
+                if (valid && (name ==~ /(?:font-.*-size|type-.*|space-\d+|radius.*|content-max|page-gutter|panel-padding|control-height|target-min|home-clock-size.*|home-heading-size|pinned-space|bar-height)/)) valid = value ==~ /\d+(?:\.\d+)?(?:px|em|rem|ch)/
+                if (valid && name.endsWith('-weight')) valid = value ==~ /[1-9]\d{1,2}/
+                if (valid && name.endsWith('-leading')) valid = value ==~ /[1-3](?:\.\d+)?/
+                if (valid && name.endsWith('-tracking')) valid = value ==~ /-?(?:\d+(?:\.\d+)?|\.\d+)em/
+                if (valid && name.startsWith('motion-')) valid = value ==~ /\d+(?:\.\d+)?(?:ms|s)/
+                if (valid && name.startsWith('shadow-')) valid = value ==~ /(?:-?\d+(?:\.\d+)?(?:px)?\s+){2,4}#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?/
+                if (valid && name == 'font-ui') valid = value.endsWith('sans-serif')
+                if (valid && name == 'ease-out') valid = value ==~ /cubic-bezier\([-\d.,\s]+\)/
+                if (!valid) throw new GradleException("Invalid UI token: ${name}")
+            }
+        }
+        validateTokens(spec.tokens)
+        [spec.tabletTokens, spec.mobileTokens].each { values ->
+            validateTokens(values)
+            if (!spec.tokens.keySet().containsAll(values.keySet())) throw new GradleException('Responsive tokens must override existing names.')
+        }
+        def names = ['smallMax','mobileMax','navMax','compactMax','setupWideMin','wideMax']
+        if (!spec.responsive.keySet().containsAll(names)) throw new GradleException('Missing UI breakpoint.')
+        def points = names.collect { name ->
+            def value = spec.responsive[name]
+            if (!(value instanceof Integer) || value < 200 || value > 2500) throw new GradleException("Invalid UI breakpoint: ${name}")
+            value
+        }
+        if (points != points.sort(false).unique()) throw new GradleException('UI breakpoints must be strictly increasing.')
+        def templates = uiTemplateFiles.files.sort { it.name }.collectEntries { [(it.name): it.getText('UTF-8')] }
+        if (!templates.keySet().containsAll(['app.css','home.css','typography.css','product-ui.css'])) throw new GradleException('Missing UI CSS source.')
+        def references = [] as Set
+        def localDefinitions = [] as Set
+        templates.values().each { text ->
+            if ((text =~ /@media[^\{]*?(?:min|max)-width\s*:\s*\d+px/).find()) throw new GradleException('Use Markdown breakpoint placeholders in every CSS source.')
+            text.eachMatch(/var\(--([a-z][a-z0-9-]*)/) { full, name -> references.add(name) }
+            text.eachMatch(/--([a-z][a-z0-9-]*)\s*:/) { full, name -> localDefinitions.add(name) }
+        }
+        def generatedNames = ['breakpoint-mobile','breakpoint-nav','breakpoint-compact'] as Set
+        def missing = references - spec.tokens.keySet() - localDefinitions - generatedNames
+        if (!missing.isEmpty()) throw new GradleException("Missing referenced UI tokens: ${missing.sort().join(', ')}")
+        def declarations = { values -> values.collect { name, value -> "  --${name}: ${value};" }.join('\n') }
+        def digest = MessageDigest.getInstance('SHA-256').digest(json.getBytes('UTF-8')).encodeHex().toString()
+        def header = "/* Generated from docs/ui-system.md; schema 1; token SHA256 ${digest}. Do not edit. */\n"
+        def css = header + ':root {\n' + declarations(spec.tokens) + '\n}\n'
+        css += ":root { --breakpoint-mobile: ${spec.responsive.mobileMax}px; --breakpoint-nav: ${spec.responsive.navMax}px; --breakpoint-compact: ${spec.responsive.compactMax}px; }\n"
+        css += "@media (max-width: ${spec.responsive.navMax}px) {\n:root {\n${declarations(spec.tabletTokens)}\n}\n}\n"
+        css += "@media (max-width: ${spec.responsive.mobileMax}px) {\n:root {\n${declarations(spec.mobileTokens)}\n}\n}\n"
+        def media = spec.responsive + [mobileMin:spec.responsive.mobileMax+1,navMin:spec.responsive.navMax+1,compactMin:spec.responsive.compactMax+1]
+        def destination = uiResources.get().dir('static/css').asFile
+        destination.mkdirs()
+        new File(destination,'design-tokens.css').setText(css,'UTF-8')
+        templates.each { name, text ->
+            media.each { key, value -> text = text.replace('{{'+key+'}}',value.toString()) }
+            if (text.contains('{{')) throw new GradleException("Unresolved responsive CSS placeholder in ${name}.")
+            new File(destination,name).setText(header+text,'UTF-8')
+        }
+    }
+}
+
+sourceSets.main.resources.srcDir(uiResources)
+tasks.named('processResources') { dependsOn tasks.named('compileDesignSystem') }

@@ -35,3 +35,31 @@ out/
 
 ### VS Code ###
 .vscode/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+.coders/
+.stitch/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Private local runtime data and generated files
+/.data/
+/data/
+/uploads/
+/logs/
+*.log
+*.db
+*.db-*
+*.mv.db
+*.trace.db
+*.h2.db
+.DS_Store
+__pycache__/
+*.pyc

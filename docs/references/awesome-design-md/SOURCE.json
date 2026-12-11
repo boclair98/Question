@@ -1,0 +1,25 @@
+{
+  "repository": "https://github.com/VoltAgent/awesome-design-md",
+  "commit": "f263c872e7ca1d41581cfee762df0017ce9018cc",
+  "retrievedAt": "2026-12-12",
+  "files": [
+    {
+      "path": "design-md/linear.app/DESIGN.md",
+      "local": "linear.DESIGN.md",
+      "sha256": "30bd30e72c48a16e4bdbd010f2d1c85fab657c6fae3cc85389399aab10f9cb5f",
+      "bytes": 24354
+    },
+    {
+      "path": "LICENSE",
+      "local": "LICENSE",
+      "sha256": "6d4bdc9a9cf30e7beb593475fdcdbf29f981ea6bd7923f202866145409f87b44",
+      "bytes": 1066
+    },
+    {
+      "path": "design-md/linear.app/README.md",
+      "local": "linear.README.md",
+      "sha256": "43fe138442be43a95951d28b5dcbda887057849963931feff6049c6f303e0680",
+      "bytes": 213
+    }
+  ]
+}
